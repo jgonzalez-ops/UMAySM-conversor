@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversor UMA / Salario Mínimo 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    background: #ffffff;
+    color: #1a1a1a;
+    padding: 14px 16px;
+    line-height: 1.4;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .title { font-size: 14px; font-weight: 600; color: #111; }
+  .subtitle { font-size: 11px; color: #888; margin-top: 2px; }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .seg button {
+    background: transparent;
+    border: none;
+    border-right: 1px solid #ddd;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #666;
+    cursor: pointer;
+    transition: background 0.1s;
+    white-space: nowrap;
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.active {
+    background: #f0f0f0;
+    color: #111;
+    font-weight: 600;
+  }
+  .seg button:hover:not(.active) { background: #f8f8f8; }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ref-card {
+    background: #f7f7f7;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .ref-label { font-size: 10px; color: #888; margin-bottom: 2px; }
+  .ref-val { font-size: 13px; font-weight: 600; color: #111; }
+
+  hr { border: none; border-top: 1px solid #eee; margin: 10px 0; }
+
+  .dir-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .dir-tab {
+    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.1s;
+    white-space: nowrap;
+  }
+  .dir-tab.active {
+    background: #f0f0f0;
+    color: #111;
+    font-weight: 600;
+    border-color: #bbb;
+  }
+  .dir-tab:hover:not(.active) { background: #f8f8f8; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .row label { font-size: 12px; color: #555; min-width: 100px; }
+
+  input[type=number] {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 13px;
+    width: 130px;
+    outline: none;
+    transition: border 0.15s;
+  }
+  input[type=number]:focus { border-color: #999; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .res-card {
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fff;
+  }
+  .res-label { font-size: 10px; color: #888; margin-bottom: 4px; }
+  .res-main { font-size: 18px; font-weight: 600; color: #111; }
+  .res-sub { font-size: 10px; color: #aaa; margin-top: 2px; }
+
+  .footer {
+    margin-top: 12px;
+    font-size: 10px;
+    color: #bbb;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="title">Conversor UMA / Salario Mínimo</div>
+    <div class="subtitle">Valores oficiales INEGI &amp; CONASAMI — vigentes 2026</div>
+  </div>
+  <div class="seg" id="period-seg">
+    <button class="active" onclick="setPeriod('diario',this)">Diario</button>
+    <button onclick="setPeriod('mensual',this)">Mensual</button>
+    <button onclick="setPeriod('anual',this)">Anual</button>
+  </div>
+</div>
+
+<div class="ref-grid" id="ref-grid"></div>
+<hr>
+
+<div class="dir-tabs">
+  <button class="dir-tab active" onclick="setDir('uma2sm',this)">UMAs → Sal. mínimos</button>
+  <button class="dir-tab" onclick="setDir('sm2uma',this)">Sal. mínimos → UMAs</button>
+  <button class="dir-tab" onclick="setDir('uma2pesos',this)">UMAs → Pesos</button>
+  <button class="dir-tab" onclick="setDir('pesos2uma',this)">Pesos → UMAs</button>
+</div>
+
+<div class="row">
+  <label>Zona:</label>
+  <div class="seg" id="zona-seg">
+    <button class="active" onclick="setZona('general',this)">General</button>
+    <button onclick="setZona('frontera',this)">Frontera norte</button>
+  </div>
+</div>
+
+<div class="row">
+  <label id="input-label">UMAs</label>
+  <input type="number" id="main-input" value="1" min="0" step="0.01" oninput="calc()">
+</div>
+
+<div class="result-grid" id="result-grid"></div>
+
+<div class="footer">UMA 2026: $117.31/día · SM General: $315.04/día · SM Frontera: $440.87/día</div>
+
+<script>
+const DATA = {
+  uma:        { diario: 117.31,  mensual: 3566.22,  anual: 42794.64  },
+  smGeneral:  { diario: 315.04,  mensual: 9582.47,  anual: 114989.60 },
+  smFrontera: { diario: 440.87,  mensual: 13409.80, anual: 160917.60 }
+};
+
+let period = 'diario', zona = 'general', dir = 'uma2sm';
+
+const mxn = n => new Intl.NumberFormat('es-MX', {
+  style: 'currency', currency: 'MXN',
+  minimumFractionDigits: 2, maximumFractionDigits: 2
+}).format(n);
+
+const num = (n, d) => n.toLocaleString('es-MX', {
+  minimumFractionDigits: d, maximumFractionDigits: d
+});
+
+function updateRef() {
+  const sm = zona === 'general' ? DATA.smGeneral : DATA.smFrontera;
+  const zl = zona === 'general' ? 'General' : 'Frontera norte';
+  document.getElementById('ref-grid').innerHTML = `
+    <div class="ref-card">
+      <div class="ref-label">UMA (${period})</div>
+      <div class="ref-val">${mxn(DATA.uma[period])}</div>
+    </div>
+    <div class="ref-card">
+      <div class="ref-label">Sal. mín. ${zl} (${period})</div>
+      <div class="ref-val">${mxn(sm[period])}</div>
+    </div>
+    <div class="ref-card">
+      <div class="ref-label">UMAs por salario mín.</div>
+      <div class="ref-val">${num(sm[period] / DATA.uma[period], 4)}</div>
+    </div>`;
+}
+
+function setPeriod(p, btn) {
+  period = p;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateRef(); calc();
+}
+
+function setZona(z, btn) {
+  zona = z;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateRef(); calc();
+}
+
+function setDir(d, btn) {
+  dir = d;
+  document.querySelectorAll('.dir-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const labels = { uma2sm: 'UMAs', sm2uma: 'Salarios mínimos', uma2pesos: 'UMAs', pesos2uma: 'Pesos (MXN)' };
+  document.getElementById('input-label').textContent = labels[d];
+  calc();
+}
+
+function calc() {
+  const val = parseFloat(document.getElementById('main-input').value) || 0;
+  const sm = zona === 'general' ? DATA.smGeneral : DATA.smFrontera;
+  const zl = zona === 'general' ? 'general' : 'frontera norte';
+  let html = '';
+
+  if (dir === 'uma2sm') {
+    const pesos = val * DATA.uma[period];
+    const sms = pesos / sm[period];
+    html = `
+      <div class="res-card">
+        <div class="res-label">Pesos (${period})</div>
+        <div class="res-main">${mxn(pesos)}</div>
+        <div class="res-sub">${num(val,2)} UMAs × ${mxn(DATA.uma[period])}</div>
+      </div>
+      <div class="res-card">
+        <div class="res-label">Salarios mínimos (${zl})</div>
+        <div class="res-main">${num(sms,4)}</div>
+        <div class="res-sub">${mxn(pesos)} ÷ ${mxn(sm[period])}</div>
+      </div>`;
+  } else if (dir === 'sm2uma') {
+    const pesos = val * sm[period];
+    const umas = pesos / DATA.uma[period];
+    html = `
+      <div class="res-card">
+        <div class="res-label">Pesos (${period})</div>
+        <div class="res-main">${mxn(pesos)}</div>
+        <div class="res-sub">${num(val,2)} SM × ${mxn(sm[period])}</div>
+      </div>
+      <div class="res-card">
+        <div class="res-label">UMAs</div>
+        <div class="res-main">${num(umas,4)}</div>
+        <div class="res-sub">${mxn(pesos)} ÷ ${mxn(DATA.uma[period])}</div>
+      </div>`;
+  } else if (dir === 'uma2pesos') {
+    const pesos = val * DATA.uma[period];
+    html = `
+      <div class="res-card">
+        <div class="res-label">Pesos (${period})</div>
+        <div class="res-main">${mxn(pesos)}</div>
+        <div class="res-sub">${num(val,2)} × ${mxn(DATA.uma[period])}</div>
+      </div>`;
+  } else {
+    const umas = val / DATA.uma[period];
+    html = `
+      <div class="res-card">
+        <div class="res-label">UMAs (${period})</div>
+        <div class="res-main">${num(umas,4)}</div>
+        <div class="res-sub">${mxn(val)} ÷ ${mxn(DATA.uma[period])}</div>
+      </div>`;
+  }
+
+  document.getElementById('result-grid').innerHTML = html;
+}
+
+updateRef(); calc();
+</script>
+</body>
+</html>
